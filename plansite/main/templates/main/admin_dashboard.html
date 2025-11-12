@@ -1,0 +1,43 @@
+{% extends "main/base.html" %}
+{% load plan_tags %}
+{% block content %}
+<h2>Главная админка</h2>
+
+<div class="btn-group mb-3">
+    <a href="{% url 'main:upload_schedule' %}" class="btn btn-primary">Загрузить расписание</a>
+    <a href="{% url 'main:admin_view_plans' %}" class="btn btn-warning">Проверить учебные планы</a>
+</div>
+
+<h4>Таблица преподавателей и предметов</h4>
+<table class="table table-bordered table-sm">
+    <thead>
+        <tr>
+            <th>Преподаватель / Предмет</th>
+            {% for subject in subjects %}
+                <th>{{ subject.name }}</th>
+            {% endfor %}
+        </tr>
+    </thead>
+    <tbody>
+        {% for teacher in teachers %}
+        <tr>
+            <td>{{ teacher.get_full_name }}</td>
+            {% for subject in subjects %}
+            <td>
+                {% for plan in plans_map|dict_get:teacher.id|dict_get:subject.id %}
+                    <span class="{% if plan.overdue %}text-danger{% endif %}">
+                        {{ plan.classroom.name }}
+                        {% if plan.plan %}
+                            - <a href="{{ plan.plan.file.url }}">Файл</a>
+                        {% endif %}
+                    </span><br>
+                {% empty %}
+                    -
+                {% endfor %}
+            </td>
+            {% endfor %}
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

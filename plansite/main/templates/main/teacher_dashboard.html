@@ -1,0 +1,39 @@
+{% extends "main/base.html" %}
+{% load plan_tags %}
+{% block content %}
+<h2>Мои планы / Расписание</h2>
+
+<table class="table table-bordered table-sm">
+    <thead>
+        <tr>
+            <th>Время / День</th>
+            {% for day in week_dates %}
+                <th>{{ day|date:"d-m-Y" }}<br>{{ day|date:"l" }}</th>
+            {% endfor %}
+        </tr>
+    </thead>
+    <tbody>
+        {% for slot in time_slots %}
+        <tr>
+            <td>{{ slot }}</td>
+            {% for day in week_dates %}
+                <td>
+                    {% for entry in entries %}
+                        {% if entry.day_of_week == day.isoweekday and entry.time_slot == slot %}
+                            <div class="{% if entry.id in overdue %}table-danger{% endif %}">
+                                {{ entry.classroom.name }}
+                                {% if plans_map.entry.id %}
+                                    - <a href="{{ plans_map.entry.id.file.url }}">Файл</a>
+                                {% endif %}
+                                <br>
+                                <a href="{% url 'main:upload_plan' entry.id %}">Загрузить план</a>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </td>
+            {% endfor %}
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
